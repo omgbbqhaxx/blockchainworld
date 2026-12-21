@@ -1746,6 +1746,18 @@ window.onkeydown=e=>{
  if(command)command();
 };
 window.onkeyup=e=>keys.delete(e.code);
+// Ready-made builds linked from other pages, e.g. ./?pack=tiny-house
+async function openPack(){
+ const pack=new URLSearchParams(location.search).get('pack');
+ if(!['tiny-house','tiny-house-walls'].includes(pack))return;
+ try{
+  const reply=await fetch('packs/'+pack+'.json');
+  if(!reply.ok)throw Error('pack');
+  const next=validate((await reply.json()).blocks);
+  if(blocks.length)confirmBuild(next,'Tiny house');
+  else{commit(next);reset()}
+ }catch{notify(t('invalid'))}
+}
 function start(){
  blocks=[];
  for(const key of ['blocks','previous']){
@@ -1761,7 +1773,7 @@ function start(){
   streak.style.cssText='top:'+(12+i*4.6)+'%;width:'+(5+(i*7)%17)+'vw;animation-delay:'+((i*13)%31/48)+'s';
   $('gusts').appendChild(streak);
  }
- resize();reset();localize();
+ resize();reset();localize();openPack();
  let previous=0,lastDraw=0;
  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  function frame(time){

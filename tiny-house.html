@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiny house | blockchain</title>
+<meta name="description" content="XBlock 2 bloklarla 2×4 metrelik tiny house konsepti. 3D incele, ölçüleri değiştir, oyunda aç.">
+<link rel="icon" href="images/logo.png">
+<link rel="canonical" href="https://block-chain.world/tiny-house">
+<meta property="og:title" content="XBlock 2 tiny house">
+<meta property="og:image" content="https://block-chain.world/images/tiny-house.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Unbounded:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15191b);--ink:light-dark(#1b2022,#f1eee9);--sea:#23292c;--pale:light-dark(#ece7df,#23292c);--pink:light-dark(#a04a14,#f0a468);--soft:light-dark(#555b5e,#b9bfc1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,Figtree,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,32px);margin-bottom:20px}h3{margin:0 0 4px;font-size:18px}p{margin:0;max-width:66ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+button{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:0;cursor:pointer;background:#fff;color:#1b2022}
+button[aria-pressed=true]{background:#1b2022;color:#fff}
+:focus-visible{outline:3px solid #c8702f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{position:relative;background:linear-gradient(#a9bcc8,#f1dfca);color:#1b2022}
+.hero h1{font-size:clamp(28px,4.6vw,50px)}.hero header{padding:26px max(5vw,16px) 0;position:relative}
+.hero header p{margin-top:8px;font-size:17px}
+#view{display:block;width:100%;height:clamp(340px,58vh,600px);touch-action:pan-y;cursor:grab}
+.btns{display:flex;flex-wrap:wrap;gap:8px;padding:0 max(5vw,16px) 20px;position:relative}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;background:#a04a14;color:#fff;font-weight:700;text-decoration:none}
+#msg{position:absolute;inset:45% 16px auto;text-align:center}
+</style>
+<section class="hero"><header><h1>Simsiyah gövde, ahşap iç</h1><p>Dıştan 3,98 × 1,88 m. Dört köşede bloklar kilitli. Konsept tasarım, henüz inşa edilmedi.</p></header>
+<p id="msg">3D model yükleniyor…</p>
+<canvas id="view" aria-label="Evin döndürülebilen 3D modeli"></canvas>
+<div class="btns"><a class="go" href="./?lang=tr&amp;pack=tiny-house">Oyunda aç</a><button id="door" aria-pressed="false">Kapıyı aç</button><button id="build">Blok blok ör</button><button id="roof" aria-pressed="false">Çatıyı kaldır</button><button id="night" aria-pressed="false">Gece</button><button id="back">Arkadan bak</button></div></section>
+<style>
+.nums{background:var(--sea);color:#fff}.nums .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px}
+.nums b{display:block;font:600 clamp(28px,4vw,44px)/1.1 Unbounded,sans-serif;font-variant-numeric:tabular-nums}.nums span{color:#d9d5cf}
+</style>
+<section class="band nums"><div class="in" aria-live="polite">
+<div><b id="n"></b><span>blok</span></div><div><b id="t"></b><span id="tl"></span></div><div><b id="a"></b><span>ABS</span></div><div><b id="c"></b><span>m³ beton</span></div></div></section>
+<style>
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px}
+.ctl label{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-top:14px}.ctl output{color:var(--pink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:#a04a14;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px}.pre button{background:var(--pale);color:var(--ink)}.pre button[aria-pressed=true]{background:#a04a14;color:#fff}
+#plan{width:100%;height:auto;display:block}#plan text{font:600 15px Figtree,sans-serif;fill:var(--ink)}
+</style>
+<section class="band"><div class="in"><h2>Ölçülerle oyna, blok sayısı değişsin</h2><div class="ctl"><div>
+<div class="pre"><button data-p="22,8,3,14">Önerilen</button><button data-p="22,8,0,14">En az blok</button><button data-p="16,6,6,14">Daha serin</button></div>
+<label for="w1">Arka pencere genişliği<output id="o1"></output></label><input type="range" id="w1" min="8" max="22" step="2">
+<label for="w2">Yan pencere genişliği<output id="o2"></output></label><input type="range" id="w2" min="2" max="8" step="2">
+<label for="f">Ön köşe dönüşü<output id="o6"></output></label><input type="range" id="f" min="1" max="4">
+<label for="s">Pencere altı duvar<output id="o3"></output></label><input type="range" id="s" min="0" max="8">
+<label for="h">Blok duvar yüksekliği<output id="o4"></output></label><input type="range" id="h" min="13" max="16">
+<label for="m">Yazıcı sayısı<output id="o5"></output></label><input type="range" id="m" min="1" max="6"></div>
+<div><svg id="plan" viewBox="0 0 520 330" role="img" aria-label="Kuşbakışı plan"></svg></div></div></div></section>
+<style>
+.why{background:var(--pale)}.f{font:600 clamp(19px,3.4vw,34px)/1.3 Unbounded,sans-serif;max-width:none;margin-bottom:10px}
+.bars{display:grid;gap:14px;margin:26px 0 34px}.bars i{display:block;height:26px;background:var(--soft);margin-top:4px;transition:width .2s}.bars div:last-child i{background:#b8622a}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px}.cols p{color:var(--soft)}
+</style>
+<section class="band why"><div class="in"><h2>Blok sayısını düşüren matematik</h2>
+<p class="f">duvar adımı × sıra − pencere genişliği × pencere yüksekliği</p><p id="calc"></p>
+<div class="bars" id="bars"></div>
+<div class="cols"><div><h3>Pencerenin üstünde blok yok</h3><p>Pencereler blok duvarın tepesine kadar çıkar. Üstlerini çelik kiriş geçer, lento bloğu gerekmez.</p></div>
+<div><h3>Üst sırayı çelik kiriş alır</h3><p>Blok duvar kirişin altında biter. Kiriş ve çatı kalınlığı siyah metal alınlıkla kapanır, o yükseklik için blok basılmaz.</p></div>
+<div><h3>Dört köşe de kendi kilidiyle döner</h3><p>Standart blok 90°’de boşluksuz oturuyor, köşe için ayrı parça gerekmiyor. Öndeki kısa dönüşler yan duvarın ucunu boşta bırakmaz.</p></div></div></div></section>
+<style>.list li{margin:0 0 12px;max-width:70ch}.list{padding-left:20px;margin:0}</style>
+<section class="band"><div class="in ctl"><div><h2>Basılacak parçalar</h2><p id="parts"></p><p style="margin-top:12px;color:var(--soft)">Baskı süresi blok başı 2–2,5 saat ve hiç durmadan çalışma varsayımıyla tahmindir. ABS ağırlığı blok başına 120 g kabul edildi.</p></div>
+<div><h2>Başlamadan önce şart</h2><ul class="list"><li>Çatıyı ve depremi <b>çelik karkas</b> taşır. Ön dönüşler duvarın devrilmesini zorlaştırır ama karkasın yerini tutmaz. Profiller burada temsilidir, kesitleri inşaat mühendisi belirler.</li><li>Blokların <b>tabanı açık</b> basılmalı ki beton sıralar arasında tek parça olsun.</li><li>ABS yanar. İç yüzey <b>alçıpanla</b> kapanmalı, duman dedektörü olmalı.</li><li>Çatı önde yaklaşık 40 cm, diğer yanlarda birkaç santim taşar, yani evin oturduğu alanın dışına çıkar. Öndeki ahşap basamak da yaklaşık 1 m ek yer ister. Ruhsat gerekip gerekmediğini belediyeye sor.</li><li>Çatı düz görünür ama yağmur için arkaya <b>gizli eğim</b> ve gider ister.</li><li>Siyah ABS güneşte çok ısınır. Dışına <b>UV dayanımlı mat boya</b>, içine yalıtım gerekir.</li><li>Cam çok, yazın ısınır. Güneş kontrollü cam ve dış perde planla, yan ve arka camda açılır kanat bırak.</li></ul></div></div></section>
+<style>.pk{background:#a04a14;color:#fff}.pk p{color:#ffe9da;margin-bottom:16px}.pk a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:#fff;color:#1b2022;font-weight:600;text-decoration:none;margin:0 8px 8px 0}</style>
+<section class="band pk"><div class="in"><h2>Hazır paketi oyunda aç</h2><p>Evi blok blok değiştir, duvarı uzat, malzemeyi seç. Tam pakette zemin, cam ve çatı da bloktan yapılır, bu yüzden oyundaki sayaç buradakinden çok yüksek görünür.</p><a href="./?lang=tr&amp;pack=tiny-house">Tam ev</a><a href="./?lang=tr&amp;pack=tiny-house-walls">Sadece duvarlar</a><a href="./?lang=tr">Boş arsa</a></div></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>{
+const OUT=[[-104.8,-25.5],[-105.0,-4.2],[-104.2,-1.5],[-102.0,0.7],[-99.3,1.5],[-96.8,1.1],[-92.2,-1.4],[-89.9,-1.4],[-88.0,-0.7],[-86.2,0.8],[-85.2,2.9],[-85.0,10.0],[-77.9,9.8],[-76.0,8.9],[-74.4,7.3],[-73.6,5.1],[-73.6,3.0],[-76.1,-1.8],[-76.5,-4.6],[-75.4,-7.5],[-73.1,-9.4],[-70.8,-10.0],[-50.7,-10.0],[-47.0,-8.5],[-45.5,-6.5],[-45.0,-4.3],[-44.9,25.0],[-43.3,28.2],[-40.5,29.8],[99.3,30.0],[102.8,28.7],[104.8,25.5],[105.0,4.2],[104.2,1.5],[102.0,-0.7],[99.3,-1.5],[96.8,-1.1],[92.2,1.4],[89.9,1.4],[88.0,0.7],[86.2,-0.8],[85.2,-2.9],[85.0,-10.0],[77.9,-9.8],[76.0,-8.9],[74.4,-7.3],[73.6,-5.1],[73.6,-3.0],[76.1,1.8],[76.5,4.6],[75.4,7.5],[73.1,9.4],[70.8,10.0],[50.7,10.0],[47.0,8.5],[45.5,6.5],[45.0,4.3],[44.9,-25.0],[43.3,-28.2],[40.5,-29.8],[-99.3,-30.0],[-102.8,-28.7]],$=i=>document.getElementById(i),P=.15,tr=(x,d=0)=>x.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+let S={w1:22,w2:8,f:2,s:3,h:14,m:3};const adim=()=>50+2*S.f,count=()=>adim()*S.h-(S.w1+S.w2)*(S.h-S.s);
+let draw3=()=>{};
+// gerçek blok kilidi: düz adım 150 mm, 90° köşe kayması 95/75 mm. [x, sıra, z, dönük mü, özel mi]
+const layout=r=>{const L=[],{s,w1,w2,f}=S,w=r>=s,a=(26-w1)/2,b=(12-w2)/2;
+ for(let j=f-1;j>=0;j--)L.push([-1.885+j*P,r,.91,0,j==f-1]);
+ for(let i=11;i>=0;i--)L.push([-1.96,r,-.835+i*P,1,false]);
+ for(let i=0;i<26;i++)if(!(w&&i>=a&&i<26-a))L.push([-1.865+i*P,r,-.91,0,w&&(i==a-1||i==26-a)]);
+ for(let i=0;i<12;i++)if(!(w&&i>=b&&i<12-b))L.push([1.96,r,-.815+i*P,1,w&&(i==b-1||i==12-b)]);
+ for(let j=0;j<f;j++)L.push([1.865-j*P,r,.91,0,j==f-1]);return L};
+function ui(){
+ const N=count(),H=S.h-S.s,sp=4*H+2*S.h,lo=Math.round(N*2/S.m/24),hi=Math.round(N*2.5/S.m/24);
+ for(const k of['w1','w2','f','s','h','m'])$(k).value=S[k];
+ $('o1').value=tr(S.w1*P,2)+' m';$('o2').value=tr(S.w2*P,2)+' m';$('o3').value=S.s?tr(S.s*P,2)+' m':'yok';$('o4').value=tr(S.h*P,2)+' m';$('o5').value=S.m;$('o6').value=S.f+' + '+S.f+' blok';
+ $('n').textContent=N;$('t').textContent=lo+'–'+hi;$('tl').textContent='gün baskı, '+S.m+' yazıcı';$('a').textContent=tr(N*.12)+' kg';$('c').textContent=tr(N*1.16/1000,2);
+ $('calc').textContent=`${adim()} × ${S.h} − (${S.w1} + ${S.w2}) × ${H} = ${N}. ${adim()} blok adımı: arka 26, yanlar 12 + 12, ön dönüşler ${S.f} + ${S.f}.`;
+ const full=adim()*S.h;$('bars').innerHTML=[['Pencereler olmasa',full],['Bu tasarım',N]].map(([l,v])=>`<div><b>${l}: ${v} blok</b><i style="width:${v/full*100}%"></i></div>`).join('');
+ $('parts').innerHTML=`<b>${N-sp} standart blok</b> (tabanı açık) ve <b>${sp} düz uçlu özel blok</b>: sadece pencere yanları ve ön cam kenarları. Dört köşenin hiçbiri özel parça istemiyor.`;
+ document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===[S.w1,S.w2,S.s,S.h].join()));
+ const k=112,cx=260,cy=165,pt=(x,z)=>(cx+x*k).toFixed(1)+','+(cy+z*k).toFixed(1),G='#c8702f';
+ const L=layout(S.h-1),low=S.s?layout(0):[],shp=(l,c)=>{const q=l[3],O=l[4]?[[-75,-30],[75,-30],[75,30],[-75,30]]:OUT;return `<polygon points="${O.map(([x,y])=>q?pt(l[0]-y/1000,l[2]-x/1000):pt(l[0]+x/1000,l[2]-y/1000)).join(' ')}" fill="${c}" stroke="var(--bg)" stroke-width=".8"/>`},ln=(x,z,X,Z)=>`<path d="M${pt(x,z)}L${pt(X,Z)}" stroke="${G}" stroke-width="4"/>`,e1=-1.96+.15*S.f,e2=1.94-.15*S.f;
+ $('plan').innerHTML=low.map(l=>shp(l,'light-dark(#c9c2b7,#4a5154)')).join('')+L.map(l=>shp(l,'var(--ink)')).join('')+ln(.01-S.w1*.075,-.91,.01+S.w1*.075,-.91)+ln(1.96,.01-S.w2*.075,1.96,.01+S.w2*.075)+ln(e1,.89,0,.89)+ln(0,.94,e2,.94)
+ +`<text x="260" y="34" text-anchor="middle">Arka pencere ${tr(S.w1*P,2)} m</text><text x="260" y="304" text-anchor="middle">2 kanat cam ${tr(e2-e1,2)} m, sağdaki sola kayar</text><text x="62" y="162">Dolu duvar</text><text x="462" y="162" text-anchor="end">Yan pencere ${tr(S.w2*P,2)} m</text>`;
+ draw3()}
+for(const k of['w1','w2','f','s','h','m'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;ui()});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{[S.w1,S.w2,S.s,S.h]=b.dataset.p.split(',').map(Number);ui()});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const boot=d=>{for(const k in S)if(Number.isFinite(d?.[k]))S[k]=d[k];S.w2=Math.min(8,S.w2-S.w2%2);ui()};hot?.ready?hot.ready(boot):boot({});
+try{
+const T=THREE,cv=$('view'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(25,1,.1,80),oc=new T.OrbitControls(cam,cv);
+oc.target.set(0,1.05,.2);oc.enableZoom=false;oc.enablePan=false;oc.maxPolarAngle=1.52;cv.style.touchAction='pan-y';
+const M=(c,o={})=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:.85,...o});
+const conc=M('#a9a7a1'),abs=M('#ffffff',{roughness:.5}),plas=M('#f3f0ea'),blk=M('#0d0e0f',{roughness:.6}),wood=M('#b77a45'),wood2=M('#a2683a'),earth=M('#cfc4b2'),stone=M('#e4dfd6'),leaf=M('#5d7350',{flatShading:true}),dry=M('#b9a873',{flatShading:true}),bark=M('#6d5a48'),rock=M('#a59c90',{flatShading:true}),cloth=M('#ded6c8'),dark=M('#4a4f50'),glass=M('#b9cdd3',{transparent:true,opacity:.17,roughness:.04,metalness:.3,depthWrite:false,side:T.DoubleSide}),lamp=M('#fff3d6',{emissive:new T.Color('#ffcf8c'),emissiveIntensity:.9});
+const add=(g,m,x,y,z,p=sc)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=m!==glass;o.receiveShadow=true;p.add(o);return o},box=(a,b,c,m,x,y,z,p)=>add(new T.BoxGeometry(a,b,c),m,x,y,z,p);
+const hemi=new T.HemisphereLight(0xe6eef5,0xcbb79c,.6),sun=new T.DirectionalLight(0xffe6c4,.95);sun.position.set(-5.5,5,4.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5});sun.shadow.bias=-.0006;sun.shadow.normalBias=.01;
+const inl=new T.PointLight(0xffc98a,.7,7,1.4);inl.position.set(0,2.1,.1);sc.add(hemi,sun,inl);
+add(new T.CylinderGeometry(3.6,3.7,.2,80),earth,0,-.42,0);box(3.9,.2,2.0,conc,0,-.24,0);
+for(let i=0;i<2;i++)box(1.5,.07,.42,stone,.3,-.3,2.25+i*.5);
+const rn=(i,n)=>{const v=Math.sin(i*n+n)*43758.5;return v-Math.floor(v)};
+const cyp=(x,z,h)=>{add(new T.CylinderGeometry(.04,.05,.3,7),bark,x,-.2,z);const g=new T.SphereGeometry(1,9,12),c=add(g,leaf,x,-.12+h/2,z);c.scale.set(.2,h/2,.2)};cyp(-2.75,-1.1,3.1);cyp(-2.45,-1.75,2.5);cyp(2.7,-1.45,2.8);
+const tuft=(x,z,k,m)=>{for(let i=0;i<13;i++){const o=add(new T.ConeGeometry(.018*k,.55*k,4),m,x+(rn(i,3.1)-.5)*.2*k,-.32+.25*k,z+(rn(i,7.7)-.5)*.2*k);o.rotation.set((rn(i,5.3)-.5)*.9,0,(rn(i,9.1)-.5)*.9)}};
+[[-2.55,.2,1.2],[-2.6,.75,1],[-2.5,1.2,1.3],[-2.75,-.35,1],[2.5,.9,1.2],[2.55,1.5,1],[2.75,.3,1.1],[-1.6,2.3,.9]].forEach(([x,z,k],i)=>tuft(x,z,k,i%3?dry:leaf));
+[[-2.35,1.75,.2],[-2.05,2.0,.12],[2.4,1.95,.17]].forEach(([x,z,k])=>{const o=add(new T.IcosahedronGeometry(k,0),rock,x,-.3,z);o.scale.y=.65});
+const sh=new T.Shape(OUT.map(([x,y])=>new T.Vector2(x/1000,y/1000))),bg=new T.ExtrudeGeometry(sh,{depth:P-.005,bevelEnabled:false});bg.rotateX(-Math.PI/2);
+const cg=new T.BoxGeometry(P-.003,P-.005,.0598);cg.translate(0,(P-.005)/2,0);
+let house,blocks=[],doors=[],roof,open=0,lift=0,shown=1;
+draw3=()=>{
+ if(house){sc.remove(house);house.traverse(o=>{if(o.geometry&&o.geometry!==bg&&o.geometry!==cg)o.geometry.dispose()})}
+ house=new T.Group();sc.add(house);doors=[];const L=[],{h,s,w1,w2,f}=S,H=h*P;
+ for(let r=0;r<h;r++)L.push(...layout(r));
+ const A=L.filter(l=>!l[4]).length,mk=(g,n)=>{const m=new T.InstancedMesh(g,abs,n);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;house.add(m);return m},ms=[mk(bg,A),mk(cg,L.length-A)],c=[0,0],d=new T.Object3D(),col=new T.Color();
+ blocks=[];L.forEach((l,i)=>{const k=+l[4];d.position.set(l[0],l[1]*P,l[2]);d.rotation.y=l[3]*Math.PI/2;d.updateMatrix();ms[k].setMatrixAt(c[k],d.matrix);const v=.0045+.002*Math.abs(Math.sin(i*78.2));ms[k].setColorAt(c[k],col.setRGB(v,v*1.03,v*1.08));c[k]++;blocks.push([c[0],c[1]])});blocks.ms=ms;
+ const C=H+.22,E=H+.44,F=H+.1;
+ for(const x of[-1.89,1.89])for(const z of[-.84,.84])box(.05,C,.05,blk,x,C/2,z,house);
+ const Z=1.33,z0=-.965,LZ=Z-z0,cz=(Z+z0)/2;
+ box(4.04,.16,1.94,conc,0,-.08,.0,house);box(3.4,.1,.95,conc,-.01,-.2,1.42,house);
+ for(let i=0;i<39;i++)box(.096,.012,1.78,i%2?wood:wood2,-1.9+i*.1,.006,0,house);for(let i=0;i<8;i++)box(3.36,.03,.112,i%3?wood:wood2,-.01,-.135,1.0+i*.118,house);
+ for(let i=0;i<34;i++)box(.022,C-.03,.026,i%2?wood:wood2,-1.915,(C-.03)/2,-.82+i*.0497,house);
+ const G=(w,y0,y1,f)=>{const g=new T.Group(),hh=y1-y0,t=.022;box(w,hh,.012,glass,0,y0+hh/2,0,g);for(const x of[-w/2+t/2,w/2-t/2])box(t,hh,.045,blk,x,y0+hh/2,0,g);for(const y of[y0+t/2,y1-t/2])box(w,t,.045,blk,0,y,0,g);house.add(g);f(g);return g};
+ G(w1*P,s*P,H,g=>g.position.set(.01,0,-.91));G(w2*P,s*P,H,g=>{g.position.set(1.96,0,.01);g.rotation.y=Math.PI/2});
+ const e1=-1.96+f*P,e2=1.94-f*P,pw=(e2-e1)/2+.03;doors.x=(e1+e2)/2;doors.w=pw-.03;for(let i=0;i<2;i++)doors.push(G(pw,.015,F,g=>g.position.set(doors.x+(i-.5)*doors.w,0,i?.885:.935)));for(const x of[(e1-1.99)/2,(e2+1.99)/2])box(x<0?e1+1.99:1.99-e2,F-H+.01,.06,blk,x,(F+H)/2,.91,house);
+ const slat=(w,y0,y1,f)=>{const g=new T.Group(),n=Math.round(w/.062);for(let i=0;i<n;i++)box(.032,y1-y0,.035,i%2?wood:wood2,-w/2+.03+i*.062,(y0+y1)/2,0,g);for(const y of[y0+.03,y1-.03])box(w,.03,.02,blk,0,y,-.025,g);house.add(g);f(g)};
+ slat(w2*P*.55,s*P-.04,H-.01,g=>{g.position.set(2.025,0,-(w2*P*.225));g.rotation.y=Math.PI/2});slat(w1*P*.36,s*P-.04,H-.01,g=>{g.position.set(w1*P*.32,0,-.975);g.rotation.y=Math.PI});
+ roof=new T.Group();house.add(roof);for(const x of[-1.99,1.99]){box(.05,E-H,.95-z0,blk,x,(E+H)/2,(.95+z0)/2,roof);box(.05,E-C+.02,Z-.95,blk,x,(E+C)/2-.01,(Z+.95)/2,roof)}box(4.03,E-H,.05,blk,0,(E+H)/2,z0+.025,roof);box(4.03,E-C+.02,.05,blk,0,(E+C)/2-.01,Z-.025,roof);box(3.93,C-F,.1,blk,0,(C+F)/2,.91,roof);
+ box(3.95,.04,LZ-.06,blk,0,E-.06,cz,roof);
+ for(let i=0;i<39;i++)box(.096,.02,LZ-.1,i%3?wood:wood2,-1.9+i*.1,C-.008,cz,roof);box(3.6,.012,.03,lamp,0,C-.024,1.1,roof);box(2.6,.02,.05,lamp,0,C-.03,-.1,roof);
+ const bh=.34;box(1.95,.1,.8,wood2,-.82,.13,-.45,house);box(1.9,.16,.76,cloth,-.82,.26,-.45,house);box(.5,.14,.32,dark,-1.45,bh+.06,-.6,house);box(.42,.13,.28,wood,-1.0,bh+.05,-.64,house);
+ box(1.25,.035,.45,wood,1.2,.74,-.63,house);for(const x of[.62,1.78])box(.02,.72,.4,blk,x,.36,-.63,house);box(.42,.05,.42,dark,1.1,.42,-.15,house);box(.42,.36,.04,dark,1.1,.62,.05,house);for(const x of[.92,1.28])for(const z of[-.33,.03])box(.018,.4,.018,blk,x,.2,z,house);
+ pose();};
+function pose(){doors[1].position.x=doors.x+doors.w*(.5-.98*open);roof.position.y=lift*1.1;const n=Math.floor(shown*blocks.length),e=n?blocks[n-1]:[0,0];blocks.ms[0].count=e[0];blocks.ms[1].count=e[1];ren()}
+let q=0;function ren(){if(!q)q=requestAnimationFrame(()=>{q=0;R.render(sc,cam)})}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let run=0;
+function go(ms,f,done){const id=++run,t0=performance.now();if(calm){f(1);done?.();return}(function k(t){if(id!==run){f(1);done?.();return}const u=Math.max(0,Math.min(1,(t-t0)/ms));f(u);u<1?requestAnimationFrame(k):done?.()})(t0)}
+const ez=u=>u*u*(3-2*u),tog=(id,fn)=>$(id).onclick=()=>{const b=$(id),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);fn(on)};
+tog('door',on=>go(900,u=>{open=on?ez(u):1-ez(u);pose()}));tog('roof',on=>go(900,u=>{lift=on?ez(u):1-ez(u);pose()}));
+$('build').onclick=()=>{go(6000,u=>{shown=u;house.children.forEach(o=>{if(!o.isInstancedMesh)o.visible=u===1});pose()})};
+tog('night',on=>{hemi.intensity=on?.18:.6;sun.intensity=on?.1:.95;inl.intensity=on?2.4:.7;lamp.emissiveIntensity=on?1.6:.9;document.querySelector('.hero').style.cssText=on?'background:linear-gradient(#1b2430,#5b5560);color:#fff':'';ren()});
+let az=-.5;const place=()=>{const k=Math.max(11.6,11.6*1.5/cam.aspect);cam.position.set(Math.sin(az)*k,1.05+k*.12,Math.cos(az)*k);oc.update();ren()};
+$('back').onclick=()=>{const a=az,b=Math.abs(az)<1?2.6:-.5;$('back').textContent=b>1?'Önden bak':'Arkadan bak';go(1200,u=>{az=a+(b-a)*ez(u);place()})};
+oc.addEventListener('change',ren);
+const ro=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();place()});
+draw3();ro.observe(cv);$('msg').remove();
+}catch(e){console.error(e);$('msg').textContent='3D model bu tarayıcıda açılamadı. Ölçüler ve plan aşağıda çalışıyor.'}
+}</script></body></html>
